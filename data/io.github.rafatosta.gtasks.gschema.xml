@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="gtasks">
   <schema id="io.github.rafatosta.gtasks" path="/io/github/rafatosta/gtasks/">
+    <key name="board-view" type="b">
+      <default>true</default>
+      <summary>Show the task board</summary>
+    </key>
+    <key name="board-order" type="as">
+      <default>[]</default>
+      <summary>Order of task lists on the board</summary>
+    </key>
+    <key name="board-sync-interval" type="i">
+      <default>60</default>
+      <summary>Seconds between board refreshes (0 disables them)</summary>
+    </key>
     <key name="sync-on-startup" type="b">
       <default>true</default>
       <summary>Synchronize Google accounts on startup</summary>

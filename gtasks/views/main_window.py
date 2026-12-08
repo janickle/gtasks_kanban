@@ -1,3 +1,6 @@
+from dataclasses import replace
+from uuid import uuid4
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -9,6 +12,7 @@ from gtasks.i18n import _
 from gtasks.controllers.task_controller import TaskController
 from gtasks.models.task import Task
 from gtasks.models.task_list import TaskList
+from gtasks.views.board import Board, PAGE_SIZE, key_for
 from gtasks.views.list_sidebar import ListSidebar
 from gtasks.views.task_panel import TaskPanel
 from gtasks.views.task_editor import create_task_editor
@@ -38,6 +42,17 @@ class MainWindow(Adw.ApplicationWindow):
         self._closed = False
         self._accounts_generation = 0
         self._auto_sync_run = False
+        self._refreshing = False
+        self._sync_sources = set()
+        self._sync_failed = False
+        self._refresh_on_finish = False
+        self._optimistic = {}
+        self._moving = {}
+        self._ordering = {}
+        self._pending_deletes = {}
+        self._board_interval_handler = settings.connect(
+            "changed::board-sync-interval", self._on_interval_changed
+        )
         self.set_default_size(900, 560)
         self.connect("close-request", self._on_close)
         close_action = Gio.SimpleAction.new("close", None)
@@ -46,6 +61,10 @@ class MainWindow(Adw.ApplicationWindow):
         refresh_action = Gio.SimpleAction.new("refresh", None)
         refresh_action.connect("activate", lambda *_: self._refresh_google(force=True))
         self.add_action(refresh_action)
+        toggle = Gio.SimpleAction.new("toggle-board", None)
+        toggle.connect("activate", self._toggle_board)
+        self.add_action(toggle)
+        self.connect("notify::is-active", self._focus_sync)
 
         # Breakpoints require an explicit minimum size; support phone-sized widths.
         self.set_size_request(360, 294)
@@ -66,6 +85,9 @@ class MainWindow(Adw.ApplicationWindow):
         refresh_button.set_tooltip_text(_("Refresh Lists and Tasks"))
         refresh_button.set_action_name("win.refresh")
         header.pack_end(refresh_button)
+        board_button = Gtk.Button(label=_("Board View"))
+        board_button.set_action_name("win.toggle-board")
+        header.pack_end(board_button)
         sidebar_toolbar.add_top_bar(header)
 
         self._sidebar = ListSidebar(
@@ -89,6 +111,9 @@ class MainWindow(Adw.ApplicationWindow):
         content_header = Adw.HeaderBar()
         self._content_title = Adw.WindowTitle(title="GTasks")
         content_header.set_title_widget(self._content_title)
+        board_button = Gtk.Button(icon_name="view-grid-symbolic", tooltip_text=_("Board View"))
+        board_button.set_action_name("win.toggle-board")
+        content_header.pack_end(board_button)
         content_toolbar.add_top_bar(content_header)
         clamp = Adw.Clamp(maximum_size=720, tightening_threshold=480)
         clamp.set_child(self._task_panel)
@@ -106,7 +131,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.add_breakpoint(breakpoint)
 
         self._toast_overlay = Adw.ToastOverlay()
-        self._toast_overlay.set_child(self._split_view)
+        self._board = Board(self, settings)
+        self._views = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
+        self._views.add_named(self._split_view, "list")
+        self._views.add_named(self._board, "board")
+        self._views.set_visible_child_name("board" if settings.get_boolean("board-view") else "list")
+        self._toast_overlay.set_child(self._views)
         self.set_content(self._toast_overlay)
 
         self._refresh_lists()
@@ -129,6 +159,10 @@ class MainWindow(Adw.ApplicationWindow):
             self._sync_timer = None
         self._settings.disconnect(self._interval_handler)
         self._settings.disconnect(self._completed_handler)
+        self._settings.disconnect(self._board_interval_handler)
+        for timer in self._pending_deletes.values():
+            GLib.source_remove(timer)
+        self._pending_deletes.clear()
         self._controller.close()
         return False
 
@@ -139,10 +173,13 @@ class MainWindow(Adw.ApplicationWindow):
         if self._sync_timer is not None:
             GLib.source_remove(self._sync_timer)
             self._sync_timer = None
-        interval = self._settings.get_int("sync-interval")
+        interval = (
+            self._settings.get_int("board-sync-interval") if self._views.get_visible_child_name() == "board"
+            else self._settings.get_int("sync-interval") * 60
+        )
         if interval > 0:
             self._sync_timer = GLib.timeout_add_seconds(
-                interval * 60, self._periodic_sync
+                interval, self._periodic_sync
             )
 
     def _periodic_sync(self) -> bool:
@@ -207,6 +244,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _refresh_google(
         self, _button: Gtk.Button | None = None, *, force: bool = False
     ) -> None:
+        if self._closed or self._refreshing or self._sync_sources:
+            return
+        self._refreshing = True
+        self._sync_failed = False
+        self._board.set_sync_status("syncing")
         if _button is not None or force:
             self._auto_sync_run = True
         self._accounts_generation += 1
@@ -215,18 +257,27 @@ class MainWindow(Adw.ApplicationWindow):
         def found(accounts: list[tuple[str, str]]) -> None:
             if generation != self._accounts_generation:
                 return
+            self._refreshing = False
             force_sync = self._auto_sync_run
             self._auto_sync_run = False
             self._sidebar.set_accounts(accounts)
+            self._board.set_accounts(accounts)
             self._refresh_lists()
-            if self._settings.get_boolean("sync-on-startup") or force_sync:
+            if accounts and (self._settings.get_boolean("sync-on-startup") or force_sync):
+                self._sync_sources.update(source for source, _identity in accounts)
                 for source, _identity in accounts:
                     self._sync_account(source)
+            else:
+                self._board.set_sync_status("synced")
+
+        def discovery_failed():
+            self._refreshing = False
+            self._board.set_sync_status("error")
 
         self._request(
             self._controller.discover_remote_async,
             found,
-            _("Looking for Google accounts…"),
+            _("Looking for Google accounts…"), on_error=discovery_failed,
         )
 
     def _sync_account(self, source: str) -> None:
@@ -234,16 +285,34 @@ class MainWindow(Adw.ApplicationWindow):
             if updated_list is None:
                 # Refresh the index as soon as it arrives; tasks follow in the background.
                 self._refresh_lists()
-            elif self._controller.selected_list == updated_list:
-                self._refresh_tasks()
+            else:
+                self._refresh_board_tasks(updated_list)
+                column = self._board.columns.get(key_for(updated_list))
+                if (self._views.get_visible_child_name() == "board" and column is not None
+                        and column.completed.get_expanded() and column.completed_loaded
+                        and column.completed_limit == PAGE_SIZE):
+                    self._board_load_completed(column, reset=True)
+                if self._controller.selected_list == updated_list:
+                    self._refresh_tasks()
+
+        def finished():
+            self._sync_sources.discard(source)
+            if not self._sync_sources:
+                self._board.set_sync_status("error" if self._sync_failed else "synced")
+                if self._refresh_on_finish:
+                    self._refresh_on_finish = False
+                    GLib.idle_add(lambda: (self._refresh_google(force=True), GLib.SOURCE_REMOVE)[1])
 
         def completed() -> None:
+            finished()
             self._sidebar.set_status("")
             selected = self._controller.selected_list
             if selected is not None and selected.source == source:
                 self._refresh_tasks()
 
         def failed(error: Exception) -> None:
+            self._sync_failed = True
+            finished()
             self._show_error(
                 str(error) if isinstance(error, RuntimeError)
                 else _("The account could not be synchronized.")
@@ -253,7 +322,10 @@ class MainWindow(Adw.ApplicationWindow):
                     and self._controller.cached_tasks(selected) is None):
                 self._task_panel.show_message(_("Offline with no cached tasks."))
 
-        self._controller.sync_account_async(source, progress, completed, failed)
+        self._controller.sync_account_async(
+            source, progress, completed, failed,
+            pending_only=self._views.get_visible_child_name() == "board",
+        )
 
     def _show_create_list_dialog(self, source: str) -> None:
         dialog = Adw.AlertDialog.new(_("New List"), _("Choose a name for the list."))
@@ -364,6 +436,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._controller.get_lists(),
             self._controller.selected_list,
         )
+        self._board.update_lists(self._controller.get_lists())
+        self._refresh_board_tasks()
         self._refresh_tasks()
 
     def _add_task(self, title: str) -> None:
@@ -375,7 +449,7 @@ class MainWindow(Adw.ApplicationWindow):
         def created(_task: Task) -> None:
             if self._controller.selected_list == selected:
                 self._task_panel.clear_entry()
-                self._refresh_tasks()
+                self._refresh_changed_list(selected)
 
         def failed() -> None:
             self._task_panel.set_input_enabled(
@@ -391,20 +465,26 @@ class MainWindow(Adw.ApplicationWindow):
             on_error=failed,
         )
 
-    def _task_action(self, task: Task, action: str) -> None:
-        selected = self._controller.selected_list
+    def _task_action(self, task: Task, action: str, task_list: TaskList | None = None) -> None:
+        selected = task_list or self._controller.selected_list
         if selected is None or selected.id != task.list_id:
             return
         if action == "edit":
             def save(title, notes, due, success, error):
                 def saved(updated):
-                    self._refresh_tasks()
+                    self._refresh_changed_list(selected)
                     success(updated)
                 self._controller.update_task_async(
                     selected, task.id, title, notes, due, saved, error
                 )
-            create_task_editor(task, save, self._settings).present(self)
+            if task_list is None:
+                create_task_editor(task, save, self._settings).present(self)
+            else:
+                self._show_board_task(task_list, task, save)
         elif action == "delete":
+            if task_list is not None and not task.assigned:
+                self.board_delete(task_list, task)
+                return
             description = _("The task “{title}” and its subtasks will be deleted.").format(title=task.title)
             if task.assigned:
                 description += " " + _("This also deletes the task in the original Google document or space.")
@@ -419,7 +499,7 @@ class MainWindow(Adw.ApplicationWindow):
                     self._request(
                         lambda success, error: self._controller.delete_task_async(
                             selected, task.id, success, error
-                        ), lambda _result: self._refresh_tasks(), _("Deleting task…"),
+                        ), lambda _result: self._refresh_changed_list(selected), _("Deleting task…"),
                     )
             dialog.connect("response", delete)
             dialog.present(self)
@@ -443,7 +523,7 @@ class MainWindow(Adw.ApplicationWindow):
                     self._request(
                         lambda success, error: self._controller.create_subtask_async(
                             selected, task.id, entry.get_text(), success, error
-                        ), lambda _result: self._refresh_tasks(), _("Creating subtask…"),
+                        ), lambda _result: self._refresh_changed_list(selected), _("Creating subtask…"),
                     )
             dialog.connect("response", create)
             dialog.present(self)
@@ -468,7 +548,7 @@ class MainWindow(Adw.ApplicationWindow):
                     self._request(
                         lambda success, error: self._controller.move_task_async(
                             selected, task.id, lists[choice.get_selected()], success, error
-                        ), lambda _result: self._refresh_tasks(), _("Moving task…"),
+                        ), lambda _result: self._refresh_changed_list(selected), _("Moving task…"),
                     )
             dialog.connect("response", move)
             dialog.present(self)
@@ -483,7 +563,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._task_panel.restore_tasks()
 
         def succeeded(_task: Task) -> None:
-            self._refresh_tasks()
+            self._refresh_changed_list(selected)
             if completed:
                 toast = Adw.Toast.new(_("Task completed"))
                 toast.set_button_label(_("Undo"))
@@ -493,7 +573,7 @@ class MainWindow(Adw.ApplicationWindow):
                         lambda success, error: self._controller.set_completed_async(
                             selected, task_id, False, success, error
                         ),
-                        lambda _task: self._refresh_tasks(),
+                        lambda _task: self._refresh_changed_list(selected),
                         _("Updating task…"),
                     ),
                 )
@@ -507,6 +587,294 @@ class MainWindow(Adw.ApplicationWindow):
             _("Updating task…"),
             on_error=failed,
         )
+
+    def _toggle_board(self, *_args):
+        board = self._views.get_visible_child_name() != "board"
+        self._views.set_visible_child_name("board" if board else "list")
+        self._settings.set_boolean("board-view", board)
+        self._configure_auto_sync()
+        if board:
+            self._refresh_lists()
+        if self._sync_sources:
+            self._refresh_on_finish = True
+        else:
+            self._refresh_google(force=True)
+
+    def _focus_sync(self, *_args):
+        if hasattr(self, "_views") and self.is_active() and self._views.get_visible_child_name() == "board":
+            self._refresh_google(force=True)
+
+    def open_online_accounts(self):
+        try:
+            Gio.Subprocess.new(["gnome-control-center", "online-accounts"], Gio.SubprocessFlags.NONE)
+        except GLib.Error:
+            self._show_error(_("Open Online Accounts in GNOME Settings."))
+
+    def _refresh_changed_list(self, task_list):
+        self._refresh_board_tasks(task_list)
+        if self._controller.selected_list == task_list:
+            self._refresh_tasks()
+
+    def _refresh_board_tasks(self, task_list=None):
+        lists = [task_list] if task_list is not None else self._controller.get_lists()
+        for item in lists:
+            tasks = self._controller.cached_tasks(item)
+            changes = self._optimistic.get(key_for(item), {})
+            if changes:
+                tasks = list(tasks or [])
+                known = {task.id for task in tasks}
+                tasks = [changes.get(task.id, task) for task in tasks]
+                tasks.extend(task for identifier, task in changes.items() if identifier not in known)
+            key = key_for(item)
+            for origin, destination, moved in self._moving.values():
+                ids = {task.id for task in moved}
+                if key == origin:
+                    tasks = [task for task in tasks or [] if task.id not in ids]
+                elif key == destination:
+                    tasks = [*moved, *(task for task in tasks or [] if task.id not in ids)]
+            if key in self._ordering:
+                task_id, previous = self._ordering[key]
+                current = list(tasks or [])
+                index = next((i for i, task in enumerate(current) if task.id == task_id), None)
+                if index is not None:
+                    moved = current.pop(index)
+                    position = next((i + 1 for i, task in enumerate(current)
+                                     if task.id == previous), 0)
+                    current.insert(position, moved)
+                    tasks = current
+            self._board.update_tasks(item, tasks)
+
+    def board_task_pending(self, task_list, task_id):
+        key = key_for(task_list)
+        return (task_id in self._optimistic.get(key, {}) or
+                any(key in (origin, destination) and any(task.id == task_id for task in tasks)
+                    for origin, destination, tasks in self._moving.values()))
+
+    def _board_mutation(self, task_list, optimistic, submit, message, after=None, failed=None):
+        key = key_for(task_list)
+        if self.board_task_pending(task_list, optimistic.id):
+            return
+        changes = self._optimistic.setdefault(key, {})
+        changes[optimistic.id] = optimistic
+        self._refresh_board_tasks(task_list)
+
+        def finish():
+            del changes[optimistic.id]
+            if not changes:
+                self._optimistic.pop(key, None)
+            self._refresh_changed_list(task_list)
+
+        def success(result):
+            finish()
+            if after is not None:
+                after(result)
+
+        def failure():
+            finish()
+            if failed is not None:
+                failed()
+
+        self._request(submit, success, message, on_error=failure)
+
+    def board_add_task(self, column, title):
+        task_list = column.task_list
+        optimistic = Task(str(uuid4()), task_list.id, title)
+        self._board_mutation(
+            task_list, optimistic, lambda success, error: self._controller.create_task_async(
+                task_list, title, success, error
+            ), _("Saving task…"),
+            failed=lambda: column.entry.set_text(title) if not column.entry.get_text() else None,
+        )
+
+    def board_edit_title(self, task_list, task, title):
+        self._board_mutation(
+            task_list, replace(task, title=title),
+            lambda success, error: self._controller.update_task_async(
+                task_list, task.id, title, None, task.due, success, error
+            ), _("Saving task…"),
+        )
+
+    def _undo_toast(self, message, callback):
+        toast = Adw.Toast.new(message)
+        toast.set_timeout(5)
+        toast.set_button_label(_("Undo"))
+        toast.connect("button-clicked", lambda *_: callback())
+        self._toast_overlay.add_toast(toast)
+
+    def board_toggle(self, task_list, task, undo=False):
+        self._board_mutation(
+            task_list, replace(task, completed=not task.completed),
+            lambda success, error: self._controller.set_completed_async(
+                task_list, task.id, not task.completed, success, error
+            ), _("Updating task…"),
+            after=None if undo else lambda updated: self._undo_toast(
+                _("Task reopened") if task.completed else _("Task completed"),
+                lambda: self.board_toggle(task_list, updated, undo=True),
+            ),
+        )
+
+    def board_move(self, task_list, task, destination, undo=False):
+        origin, target = key_for(task_list), key_for(destination)
+        if any(key in (origin, target) for pair in self._moving for key in pair):
+            return
+        ids = self._subtree_ids(task_list, task.id)
+        moved_tasks = [replace(item, list_id=destination.id,
+                               parent=None if item.id == task.id else item.parent)
+                       for item in self._controller.cached_tasks(task_list) or []
+                       if item.id in ids]
+        self._moving[origin, target] = (origin, target, moved_tasks)
+        self._refresh_board_tasks(task_list)
+        self._refresh_board_tasks(destination)
+
+        def finish():
+            del self._moving[origin, target]
+            self._refresh_changed_list(task_list)
+            self._refresh_changed_list(destination)
+
+        def succeeded(moved):
+            finish()
+            if not undo:
+                self._undo_toast(
+                    _("Task moved"),
+                    lambda: self.board_move(destination, moved, task_list, undo=True),
+                )
+
+        self._request(
+            lambda success, error: self._controller.move_task_async(
+                task_list, task.id, destination, success, error
+            ),
+            succeeded, _("Moving task…"), on_error=finish,
+        )
+
+    def board_reorder(self, task_list, task, previous):
+        siblings = [item for item in self._controller.cached_tasks(task_list) or []
+                    if item.parent == task.parent and not item.completed]
+        old = next((siblings[index - 1].id if index else None
+                    for index, item in enumerate(siblings) if item.id == task.id), None)
+        if old == previous:
+            return
+
+        def reorder(before, undo=False):
+            key = key_for(task_list)
+            if key in self._ordering:
+                return
+            self._ordering[key] = (task.id, before)
+            self._refresh_board_tasks(task_list)
+
+            def finish():
+                self._ordering.pop(key, None)
+                self._refresh_changed_list(task_list)
+
+            def finished(_result):
+                finish()
+                if not undo:
+                    self._undo_toast(_("Task moved"), lambda: reorder(old, undo=True))
+            self._request(
+                lambda success, error: self._controller.reorder_task_async(
+                    task_list, task, before, success, error
+                ), finished, _("Moving task…"), on_error=finish,
+            )
+
+        reorder(previous)
+
+    def _subtree_ids(self, task_list, root):
+        children = {}
+        for task in self._controller.cached_tasks(task_list) or []:
+            children.setdefault(task.parent, []).append(task.id)
+        stack = [root]
+        identifiers = set()
+        while stack:
+            identifier = stack.pop()
+            if identifier not in identifiers:
+                identifiers.add(identifier)
+                stack.extend(children.get(identifier, []))
+        return identifiers
+
+    def board_delete(self, task_list, task):
+        key = key_for(task_list), task.id
+        if key in self._pending_deletes or self.board_task_pending(task_list, task.id):
+            return
+        hidden = self._board.hidden_tasks
+        identifiers = self._subtree_ids(task_list, task.id)
+        affected = {(key[0], identifier) for identifier in identifiers}
+        hidden.update(affected)
+        self._board.refresh_rows()
+
+        def restore():
+            hidden.difference_update(affected)
+            self._refresh_changed_list(task_list)
+            self._board.refresh_rows()
+
+        def undo():
+            if (timer := self._pending_deletes.pop(key, None)) is not None:
+                GLib.source_remove(timer)
+                restore()
+
+        def commit():
+            self._pending_deletes.pop(key, None)
+            self._request(
+                lambda success, error: self._controller.delete_task_async(
+                    task_list, task.id, success, error
+                ), lambda _result: restore(), _("Deleting task…"), on_error=restore,
+            )
+            return GLib.SOURCE_REMOVE
+
+        self._pending_deletes[key] = GLib.timeout_add(5000, commit)
+        self._undo_toast(_("Task deleted"), undo)
+
+    def _board_load_completed(self, column, reset=False):
+        if (self._views.get_visible_child_name() != "board" or column.loading_completed
+                or column.task_list.source == "local"):
+            return
+        if not reset and column.completed_loaded and not column.completed_token:
+            return
+        column.loading_completed = True
+        column.more.set_sensitive(False)
+        task_list = column.task_list
+
+        def finish():
+            column.loading_completed = False
+            column.more.set_sensitive(True)
+            self._refresh_changed_list(task_list)
+            column.render()
+
+        def loaded(token):
+            column.completed_loaded = True
+            column.completed_token = token
+            finish()
+
+        self._request(
+            lambda success, error: self._controller.load_completed_async(
+                task_list, None if reset else column.completed_token, success, error
+            ), loaded, _("Synchronizing tasks…"), on_error=finish,
+        )
+
+    def board_delete_completed(self, task_list):
+        dialog = Adw.AlertDialog.new(
+            _("Delete completed tasks?"),
+            _("Completed tasks with pending subtasks and tasks assigned in another service are kept."),
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("delete", _("Delete all"))
+        dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_close_response("cancel")
+
+        def responded(_dialog, response):
+            if response == "delete":
+                self._request(
+                    lambda success, error: self._controller.delete_completed_async(
+                        task_list, success, error
+                    ), lambda _result: self._refresh_changed_list(task_list),
+                    _("Deleting tasks…"), on_error=lambda: self._refresh_changed_list(task_list),
+                )
+
+        dialog.connect("response", responded)
+        dialog.present(self)
+
+    def _show_board_task(self, task_list, task, save):
+        from gtasks.views.task_editor import create_board_task_editor
+
+        create_board_task_editor(self, task_list, task, save, self._settings).present(self)
 
     def _refresh_tasks(self) -> None:
         selected = self._controller.selected_list

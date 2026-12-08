@@ -1,0 +1,790 @@
+# Thai translations for GTasks.
+# This file is distributed under the same license as GTasks.
+msgid ""
+msgstr ""
+"Project-Id-Version: GTasks 0.1.0\n"
+"PO-Revision-Date: 2026-12-08 00:00+0700\n"
+"Last-Translator: GTasks contributors\n"
+"Language-Team: Thai\n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+
+#: gtasks/views/main_window.py:564
+msgid "Task completed"
+msgstr "งานเสร็จแล้ว"
+
+#: gtasks/views/main_window.py:673
+msgid "Undo"
+msgstr "เลิกทำ"
+
+#: gtasks/auth/goa.py:44
+msgid "GNOME Online Accounts could not be accessed."
+msgstr "ไม่สามารถเข้าถึงบัญชีออนไลน์ของ GNOME ได้"
+
+#: gtasks/auth/goa.py:77
+msgid "Authorization could not be obtained. Check the Google account in Online Accounts."
+msgstr "ขอสิทธิ์ไม่สำเร็จ ตรวจสอบบัญชี Google ในบัญชีออนไลน์"
+
+#: gtasks/auth/goa.py:80
+msgid "GNOME did not return an access token."
+msgstr "GNOME ไม่ได้ส่งโทเค็นการเข้าถึงกลับมา"
+
+#: gtasks/controllers/task_controller.py:98
+msgid "Select a list first"
+msgstr "เลือกรายการก่อน"
+
+#: gtasks/repositories/google.py:53
+msgid "Google authorization has expired. Authorize the account again in Online Accounts."
+msgstr "สิทธิ์การเข้าถึง Google หมดอายุแล้ว โปรดให้สิทธิ์บัญชีอีกครั้งในบัญชีออนไลน์"
+
+#: gtasks/repositories/google.py:56
+msgid "Google Tasks access was denied. Check the account permissions and whether the Tasks API is enabled."
+msgstr "การเข้าถึง Google Tasks ถูกปฏิเสธ โปรดตรวจสอบสิทธิ์ของบัญชีและการเปิดใช้งาน Tasks API"
+
+#: gtasks/repositories/google.py:59
+msgid "The list or task no longer exists in Google Tasks."
+msgstr "รายการหรืองานนี้ไม่มีอยู่ใน Google Tasks แล้ว"
+
+#: gtasks/repositories/google.py:61
+msgid "The Google Tasks request limit has been reached. Try again later."
+msgstr "คำขอถึงขีดจำกัดของ Google Tasks แล้ว โปรดลองอีกครั้งในภายหลัง"
+
+#: gtasks/repositories/google.py:63
+msgid "Google Tasks error (HTTP {code})."
+msgstr "ข้อผิดพลาดจาก Google Tasks (HTTP {code})"
+
+#: gtasks/repositories/google.py:66
+msgid "Could not connect to Google Tasks."
+msgstr "เชื่อมต่อ Google Tasks ไม่สำเร็จ"
+
+#: gtasks/repositories/google.py:68
+msgid "Invalid response from Google Tasks."
+msgstr "การตอบกลับจาก Google Tasks ไม่ถูกต้อง"
+
+#: gtasks/repositories/registry.py:53
+msgid "Data source unavailable: {source}"
+msgstr "ไม่สามารถใช้แหล่งข้อมูล {source} ได้"
+
+#: gtasks/services/task_service.py:49
+msgid "List name cannot be empty"
+msgstr "ชื่อรายการต้องไม่ว่าง"
+
+#: gtasks/views/list_sidebar.py:90
+msgid "The last list in an account cannot be deleted."
+msgstr "ไม่สามารถลบรายการสุดท้ายในบัญชีได้"
+
+#: gtasks/views/task_editor.py:129
+msgid "The title must contain between 1 and 1024 characters."
+msgstr "ชื่อต้องมีความยาวตั้งแต่ 1 ถึง 1024 อักขระ"
+
+#: gtasks/services/task_service.py:182
+msgid "Details can contain up to 8192 characters."
+msgstr "รายละเอียดมีได้ไม่เกิน 8192 อักขระ"
+
+#: gtasks/services/task_service.py:187
+msgid "Choose a valid date."
+msgstr "เลือกวันที่ที่ถูกต้อง"
+
+#: gtasks/services/task_service.py:214
+msgid "Choose another list from the same account or this device."
+msgstr "เลือกรายการอื่นในบัญชีเดียวกันหรือบนอุปกรณ์นี้"
+
+#: gtasks/views/about_dialog.py:18
+msgid "A task manager for GNOME with local lists and Google Tasks."
+msgstr "เครื่องมือจัดการงานบน GNOME ที่รองรับรายการในเครื่องและ Google Tasks"
+
+#: gtasks/views/list_sidebar.py:49
+msgid "Create List"
+msgstr "สร้างรายการ"
+
+#: gtasks/views/list_sidebar.py:81
+msgid "Options for {name}"
+msgstr "ตัวเลือกสำหรับ {name}"
+
+#: gtasks/views/list_sidebar.py:84
+msgid "Edit List"
+msgstr "แก้ไขรายการ"
+
+#: gtasks/views/list_sidebar.py:85
+msgid "Delete List"
+msgstr "ลบรายการ"
+
+#: gtasks/views/list_sidebar.py:145
+msgid "On This Device"
+msgstr "บนอุปกรณ์นี้"
+
+#: gtasks/views/list_sidebar.py:190
+msgid "Add a Google account in Settings → Online Accounts."
+msgstr "เพิ่มบัญชี Google ในการตั้งค่า → บัญชีออนไลน์"
+
+#: gtasks/views/preferences_dialog.py:17
+msgid "Preferences"
+msgstr "การตั้งค่า"
+
+#: gtasks/views/main_window.py:74
+msgid "Keyboard Shortcuts"
+msgstr "แป้นพิมพ์ลัด"
+
+#: gtasks/views/main_window.py:75
+msgid "About GTasks"
+msgstr "เกี่ยวกับ GTasks"
+
+#: gtasks/views/main_window.py:76
+msgid "Quit"
+msgstr "ออก"
+
+#: gtasks/views/main_window.py:78
+msgid "Main Menu (F10)"
+msgstr "เมนูหลัก (F10)"
+
+#: gtasks/views/main_window.py:83
+msgid "Refresh Lists and Tasks"
+msgstr "รีเฟรชรายการและงาน"
+
+#: gtasks/views/main_window.py:105
+msgid "Lists"
+msgstr "รายการ"
+
+#: gtasks/views/main_window.py:119
+msgid "Tasks"
+msgstr "งาน"
+
+#: gtasks/views/main_window.py:230
+msgid "The list or task is no longer available."
+msgstr "รายการหรืองานนี้ไม่มีแล้ว"
+
+#: gtasks/views/main_window.py:234
+msgid "The operation could not be completed."
+msgstr "ดำเนินการไม่สำเร็จ"
+
+#: gtasks/views/main_window.py:278
+msgid "Looking for Google accounts…"
+msgstr "กำลังค้นหาบัญชี Google…"
+
+#: gtasks/views/main_window.py:314
+msgid "The account could not be synchronized."
+msgstr "ซิงค์บัญชีไม่สำเร็จ"
+
+#: gtasks/views/main_window.py:319
+msgid "Offline with no cached tasks."
+msgstr "ออฟไลน์และไม่มีสำเนางาน"
+
+#: gtasks/views/main_window.py:327
+msgid "New List"
+msgstr "รายการใหม่"
+
+#: gtasks/views/main_window.py:327
+msgid "Choose a name for the list."
+msgstr "เลือกชื่อรายการ"
+
+#: gtasks/views/main_window.py:332
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: gtasks/views/main_window.py:333
+msgid "Create"
+msgstr "สร้าง"
+
+#: gtasks/views/main_window.py:354
+msgid "Creating list…"
+msgstr "กำลังสร้างรายการ…"
+
+#: gtasks/views/main_window.py:358
+msgid "Change the name of the list."
+msgstr "เปลี่ยนชื่อรายการ"
+
+#: gtasks/views/main_window.py:364
+msgid "Save"
+msgstr "บันทึก"
+
+#: gtasks/views/main_window.py:380
+msgid "Saving list…"
+msgstr "กำลังบันทึกรายการ…"
+
+#: gtasks/views/main_window.py:388
+msgid "Delete List?"
+msgstr "ลบรายการหรือไม่"
+
+#: gtasks/views/main_window.py:389
+msgid "The list “{name}” and all its tasks will be deleted. This cannot be undone."
+msgstr "ระบบจะลบรายการ “{name}” และงานทั้งหมดในรายการ การดำเนินการนี้เลิกทำไม่ได้"
+
+#: gtasks/views/main_window.py:392
+msgid "Delete"
+msgstr "ลบ"
+
+#: gtasks/views/main_window.py:412
+msgid "Deleting list…"
+msgstr "กำลังลบรายการ…"
+
+#: gtasks/views/main_window.py:460
+msgid "Saving task…"
+msgstr "กำลังบันทึกงาน…"
+
+#: gtasks/views/main_window.py:484
+msgid "The task “{title}” and its subtasks will be deleted."
+msgstr "ระบบจะลบงาน “{title}” และงานย่อยทั้งหมด"
+
+#: gtasks/views/main_window.py:486
+msgid "This also deletes the task in the original Google document or space."
+msgstr "การดำเนินการนี้จะลบงานจากเอกสารหรือพื้นที่ต้นทางของ Google ด้วย"
+
+#: gtasks/views/main_window.py:487
+msgid "Delete Task?"
+msgstr "ลบงานหรือไม่"
+
+#: gtasks/views/main_window.py:763
+msgid "Deleting task…"
+msgstr "กำลังลบงาน…"
+
+#: gtasks/views/main_window.py:503
+msgid "Add Subtask"
+msgstr "เพิ่มงานย่อย"
+
+#: gtasks/views/main_window.py:503
+msgid "In “{title}”."
+msgstr "ใน “{title}”"
+
+#: gtasks/views/main_window.py:504
+msgid "Subtask Title"
+msgstr "ชื่องานย่อย"
+
+#: gtasks/views/main_window.py:509
+msgid "Add"
+msgstr "เพิ่ม"
+
+#: gtasks/views/main_window.py:522
+msgid "Creating subtask…"
+msgstr "กำลังสร้างงานย่อย…"
+
+#: gtasks/views/main_window.py:530
+msgid "Create another list in this account or on this device to move the task."
+msgstr "สร้างอีกรายการในบัญชีนี้หรือบนอุปกรณ์นี้เพื่อย้ายงาน"
+
+#: gtasks/views/main_window.py:532
+msgid "Move Task"
+msgstr "ย้ายงาน"
+
+#: gtasks/views/main_window.py:532
+msgid "Choose a list from the same account or device."
+msgstr "เลือกรายการจากบัญชีหรืออุปกรณ์เดียวกัน"
+
+#: gtasks/views/main_window.py:534
+msgid "List"
+msgstr "รายการ"
+
+#: gtasks/views/main_window.py:538
+msgid "Move"
+msgstr "ย้าย"
+
+#: gtasks/views/main_window.py:695
+msgid "Moving task…"
+msgstr "กำลังย้ายงาน…"
+
+#: gtasks/views/main_window.py:583
+msgid "Updating task…"
+msgstr "กำลังอัปเดตงาน…"
+
+#: gtasks/views/main_window.py:836
+msgid "Select a List to View Tasks"
+msgstr "เลือกรายการเพื่อดูงาน"
+
+#: gtasks/views/main_window.py:837
+msgid "Create a List to Get Started"
+msgstr "สร้างรายการเพื่อเริ่มต้น"
+
+#: gtasks/views/main_window.py:849
+msgid "No Pending Tasks"
+msgstr "ไม่มีงานค้าง"
+
+#: gtasks/views/main_window.py:793
+msgid "Synchronizing tasks…"
+msgstr "กำลังซิงค์งาน…"
+
+#: gtasks/views/main_window.py:855
+msgid "No local copy is available. Refresh to synchronize."
+msgstr "ไม่มีสำเนาในเครื่อง รีเฟรชเพื่อซิงค์"
+
+#: gtasks/views/preferences_dialog.py:22
+msgid "Synchronization"
+msgstr "การซิงค์"
+
+#: gtasks/views/preferences_dialog.py:26
+msgid "Synchronize on Startup"
+msgstr "ซิงค์เมื่อเปิดแอป"
+
+#: gtasks/views/preferences_dialog.py:27
+msgid "Refresh Google accounts when GTasks starts"
+msgstr "รีเฟรชบัญชี Google เมื่อเปิด GTasks"
+
+#: gtasks/views/preferences_dialog.py:35
+msgid "Disabled"
+msgstr "ปิดใช้งาน"
+
+#: gtasks/views/preferences_dialog.py:35
+msgid "Every 5 minutes"
+msgstr "ทุก 5 นาที"
+
+#: gtasks/views/preferences_dialog.py:35
+msgid "Every 15 minutes"
+msgstr "ทุก 15 นาที"
+
+#: gtasks/views/preferences_dialog.py:36
+msgid "Every 30 minutes"
+msgstr "ทุก 30 นาที"
+
+#: gtasks/views/preferences_dialog.py:36
+msgid "Every 60 minutes"
+msgstr "ทุก 60 นาที"
+
+#: gtasks/views/preferences_dialog.py:39
+msgid "Automatic Refresh"
+msgstr "รีเฟรชอัตโนมัติ"
+
+#: gtasks/views/preferences_dialog.py:40
+msgid "Check for changes while GTasks is open"
+msgstr "ตรวจหาการเปลี่ยนแปลงระหว่างที่เปิด GTasks"
+
+#: gtasks/views/preferences_dialog.py:73
+msgid "Appearance"
+msgstr "รูปลักษณ์"
+
+#: gtasks/views/preferences_dialog.py:77
+msgid "Show Completed Tasks"
+msgstr "แสดงงานที่เสร็จแล้ว"
+
+#: gtasks/views/preferences_dialog.py:78
+msgid "Show completed tasks alongside pending tasks"
+msgstr "แสดงงานที่เสร็จแล้วพร้อมงานที่ยังค้างอยู่"
+
+#: gtasks/views/preferences_dialog.py:86
+msgid "Restore Last List"
+msgstr "เปิดรายการล่าสุดอีกครั้ง"
+
+#: gtasks/views/preferences_dialog.py:87
+msgid "Reopen the last selected list on startup"
+msgstr "เปิดรายการที่เลือกล่าสุดเมื่อเริ่มแอป"
+
+#: gtasks/views/preferences_dialog.py:94
+msgid "Writing"
+msgstr "การเขียน"
+
+#: gtasks/views/preferences_dialog.py:96
+msgid "Check Spelling"
+msgstr "ตรวจการสะกด"
+
+#: gtasks/views/preferences_dialog.py:97
+msgid "Underline words and offer suggestions in text fields"
+msgstr "ขีดเส้นใต้คำและแสดงคำแนะนำในช่องข้อความ"
+
+#: gtasks/views/preferences_dialog.py:104
+msgid "Storage"
+msgstr "พื้นที่จัดเก็บ"
+
+#: gtasks/views/preferences_dialog.py:106
+msgid "Local lists are saved on this device. Google accounts keep a copy for offline viewing; remote changes require a connection."
+msgstr "รายการในเครื่องจะบันทึกบนอุปกรณ์นี้ ระบบเก็บสำเนารายการ Google เพื่อดูแบบออฟไลน์ การแก้ไขข้อมูลใน Google ต้องใช้อินเทอร์เน็ต"
+
+#: gtasks/views/shortcuts_dialog.py:13
+msgid "General"
+msgstr "ทั่วไป"
+
+#: gtasks/views/shortcuts_dialog.py:15
+msgid "Quit Application"
+msgstr "ออกจากแอป"
+
+#: gtasks/views/shortcuts_dialog.py:16
+msgid "Close Window or Dialog"
+msgstr "ปิดหน้าต่างหรือกล่องโต้ตอบ"
+
+#: gtasks/views/shortcuts_dialog.py:23
+msgid "Navigation"
+msgstr "การนำทาง"
+
+#: gtasks/views/shortcuts_dialog.py:24
+msgid "Open Main Menu"
+msgstr "เปิดเมนูหลัก"
+
+#: gtasks/views/shortcuts_dialog.py:25
+msgid "Go Back"
+msgstr "ย้อนกลับ"
+
+#: gtasks/views/shortcuts_dialog.py:26
+msgid "Close Dialog or Menu"
+msgstr "ปิดกล่องโต้ตอบหรือเมนู"
+
+#: gtasks/views/task_editor.py:20
+msgid "Edit Task"
+msgstr "แก้ไขงาน"
+
+#: gtasks/views/task_editor.py:35
+msgid "Title"
+msgstr "ชื่อ"
+
+#: gtasks/views/task_editor.py:41
+msgid "Details"
+msgstr "รายละเอียด"
+
+#: gtasks/views/task_editor.py:41
+msgid "Right-click to see suggestions and choose a language."
+msgstr "คลิกขวาเพื่อดูคำแนะนำและเลือกภาษา"
+
+#: gtasks/views/task_editor.py:46
+msgid "The details of this task are managed by Google."
+msgstr "Google เป็นผู้จัดการรายละเอียดของงานนี้"
+
+#: gtasks/views/task_editor.py:51
+msgid "Task Details"
+msgstr "รายละเอียดงาน"
+
+#: gtasks/views/task_editor.py:55
+msgid "Date"
+msgstr "วันที่"
+
+#: gtasks/views/task_editor.py:55
+msgid "The day scheduled for this task."
+msgstr "วันที่กำหนดไว้สำหรับงานนี้"
+
+#: gtasks/views/task_editor.py:56
+msgid "Set a Date"
+msgstr "ตั้งวันที่"
+
+#: gtasks/views/task_editor.py:76
+msgid "Today"
+msgstr "วันนี้"
+
+#: gtasks/views/task_editor.py:76
+msgid "Tomorrow"
+msgstr "พรุ่งนี้"
+
+#: gtasks/views/task_editor.py:153
+msgid "The task could not be saved. Try again."
+msgstr "บันทึกงานไม่สำเร็จ โปรดลองอีกครั้ง"
+
+#: gtasks/views/task_panel.py:42
+msgid "Add a task"
+msgstr "เพิ่มงาน"
+
+#: gtasks/views/task_panel.py:50
+msgid "Add Task"
+msgstr "เพิ่มงาน"
+
+#: gtasks/views/task_panel.py:100
+msgid "This List Has No Tasks"
+msgstr "ไม่มีงานในรายการนี้"
+
+#: gtasks/views/task_panel.py:124
+msgid "Subtask of {title}"
+msgstr "งานย่อยของ {title}"
+
+#: gtasks/views/task_panel.py:124
+msgid "Subtask"
+msgstr "งานย่อย"
+
+#: gtasks/views/task_panel.py:126
+msgid "Date: {date}"
+msgstr "วันที่ {date}"
+
+#: gtasks/views/task_panel.py:133
+msgid "Mark as Incomplete"
+msgstr "ทำเครื่องหมายว่ายังไม่เสร็จ"
+
+#: gtasks/views/task_panel.py:133
+msgid "Complete Task"
+msgstr "ทำงานให้เสร็จ"
+
+#: gtasks/views/task_panel.py:146
+msgid "Edit Details and Date"
+msgstr "แก้ไขรายละเอียดและวันที่"
+
+#: gtasks/views/task_panel.py:148
+msgid "Move to Another List"
+msgstr "ย้ายไปยังรายการอื่น"
+
+#: gtasks/views/task_editor.py:278
+msgid "Delete Task"
+msgstr "ลบงาน"
+
+#: gtasks:0
+msgid "GTasks"
+msgstr "GTasks"
+
+#: gtasks:0
+msgid "Tasks for GNOME"
+msgstr "งานสำหรับ GNOME"
+
+#: gtasks:0
+msgid "Manage local and Google Tasks lists in one native GNOME application. Previously synchronized tasks can be viewed offline."
+msgstr "จัดการรายการในเครื่องและ Google Tasks ในแอปเดียวบน GNOME ดูงานที่เคยซิงค์แล้วได้แม้ออฟไลน์"
+
+#: gtasks:0
+msgid "Organize local tasks and Google Tasks lists"
+msgstr "จัดระเบียบงานในเครื่องและรายการ Google Tasks"
+
+#: gtasks:0
+msgid "Edit task notes and dates"
+msgstr "แก้ไขบันทึกและวันที่ของงาน"
+
+#: gtasks:0
+msgid "Manage tasks in a narrow window"
+msgstr "จัดการงานในหน้าต่างขนาดแคบ"
+
+#: gtasks:0
+msgid "Synchronize Google accounts on startup"
+msgstr "ซิงค์บัญชี Google เมื่อเริ่มแอป"
+
+#: gtasks:0
+msgid "Minutes between background synchronizations (0 disables it)"
+msgstr "จำนวนนาทีระหว่างการซิงค์เบื้องหลัง (0 เพื่อปิดใช้งาน)"
+
+#: gtasks:0
+msgid "Display completed tasks"
+msgstr "แสดงงานที่เสร็จแล้ว"
+
+#: gtasks:0
+msgid "Restore the previously selected list"
+msgstr "เปิดรายการที่เลือกก่อนหน้านี้อีกครั้ง"
+
+#: gtasks:0
+msgid "Check spelling in editable text fields"
+msgstr "ตรวจการสะกดในช่องข้อความที่แก้ไขได้"
+
+#: gtasks:0
+msgid "Dictionary used for spelling suggestions"
+msgstr "พจนานุกรมสำหรับคำแนะนำการสะกด"
+
+#: gtasks:0
+msgid "Source of the last selected list"
+msgstr "แหล่งข้อมูลของรายการที่เลือกล่าสุด"
+
+#: gtasks:0
+msgid "Identifier of the last selected list"
+msgstr "รหัสของรายการที่เลือกล่าสุด"
+
+#: gtasks:0
+msgid "Organize your tasks, locally and with Google"
+msgstr "จัดระเบียบงานในเครื่องและใน Google"
+
+#: gtasks:0
+msgid "Plan your day, organize projects, and keep track of what you have finished. GTasks brings local lists and Google Tasks together in an adaptive application for GNOME. Start with lists on your computer without needing a Google account."
+msgstr "วางแผนแต่ละวัน จัดระเบียบโครงการ และติดตามงานที่เสร็จแล้ว GTasks รวมรายการในเครื่องกับ Google Tasks ในแอป GNOME ที่ปรับตามขนาดหน้าต่าง เริ่มใช้รายการในเครื่องได้โดยไม่ต้องมีบัญชี Google"
+
+#: gtasks:0
+msgid "Create and organize lists for work, studies, shopping, and personal projects."
+msgstr "สร้างและจัดระเบียบรายการสำหรับการทำงาน การเรียน การซื้อของ และโครงการส่วนตัว"
+
+#: gtasks:0
+msgid "Add notes and dates to tasks, and break them into smaller steps with subtasks."
+msgstr "เพิ่มบันทึกและวันที่ให้กับงาน แล้วแบ่งเป็นขั้นตอนย่อยด้วยงานย่อย"
+
+#: gtasks:0
+msgid "Complete or reopen tasks, show or hide completed items, and move tasks between lists in the same account or between local lists."
+msgstr "ปิดงานหรือเปิดงานอีกครั้ง แสดงหรือซ่อนงานที่เสร็จแล้ว และย้ายงานระหว่างรายการในบัญชีเดียวกันหรือระหว่างรายการในเครื่อง"
+
+#: gtasks:0
+msgid "Access multiple Google accounts configured in GNOME Online Accounts, with manual or automatic refresh."
+msgstr "เข้าถึงบัญชี Google หลายบัญชีที่ตั้งค่าไว้ในบัญชีออนไลน์ของ GNOME และรีเฟรชด้วยตนเองหรือโดยอัตโนมัติ"
+
+#: gtasks:0
+msgid "Check spelling in task titles, notes, and list names using dictionaries available on your system."
+msgstr "ตรวจการสะกดในชื่องาน บันทึก และชื่อรายการโดยใช้พจนานุกรมที่มีอยู่ในระบบ"
+
+#: gtasks:0
+msgid "Use a layout that adapts to narrow windows, with keyboard shortcuts for common actions."
+msgstr "ใช้งานในหน้าต่างขนาดแคบได้ และใช้แป้นพิมพ์ลัดกับคำสั่งที่ใช้บ่อย"
+
+#: gtasks:0
+msgid "Local lists work fully offline and stay on your computer. Previously synchronized Google lists and tasks can be viewed offline; creating or changing Google items requires an internet connection. Local lists are not automatically uploaded to Google."
+msgstr "รายการในเครื่องเก็บอยู่บนคอมพิวเตอร์และทำงานแบบออฟไลน์ได้ ดูรายการและงาน Google ที่เคยซิงค์ได้แบบออฟไลน์ การสร้างหรือแก้ไขงาน Google ต้องใช้อินเทอร์เน็ต ระบบจะไม่อัปโหลดรายการในเครื่องไปยัง Google โดยอัตโนมัติ"
+
+#: gtasks:0
+msgid "Google Tasks integration is optional and requires GNOME Online Accounts (GOA) to be installed and running on your host system, with a Google account authorized for Google Tasks. GOA is not included in this Flatpak. Without GOA, you can still create and manage local lists and tasks offline."
+msgstr "หากต้องการเชื่อมต่อ Google Tasks ต้องติดตั้งและเปิดใช้บัญชีออนไลน์ของ GNOME (GOA) บนระบบหลัก และอนุญาตให้บัญชี Google เข้าถึง Google Tasks โดย Flatpak นี้ไม่ได้รวม GOA ไว้ คุณยังสร้างและจัดการรายการในเครื่องแบบออฟไลน์ได้"
+
+#: gtasks:0
+msgid "Tasks;Todo;To-do;Lists;Productivity;Google Tasks;"
+msgstr "งาน;รายการสิ่งที่ต้องทำ;รายการ;ประสิทธิภาพการทำงาน;Google Tasks;"
+
+#: gtasks:0
+msgid "First release of GTasks."
+msgstr "GTasks รุ่นแรก"
+
+#: gtasks:0
+msgid "Organize local lists and tasks offline, with notes, dates, and subtasks."
+msgstr "จัดการรายการและงานในเครื่องแบบออฟไลน์ พร้อมบันทึก วันที่ และงานย่อย"
+
+#: gtasks:0
+msgid "Connect Google Tasks accounts through GNOME Online Accounts, with manual or automatic refresh."
+msgstr "เชื่อมต่อบัญชี Google Tasks ผ่านบัญชีออนไลน์ของ GNOME พร้อมการรีเฟรชด้วยตนเองหรือโดยอัตโนมัติ"
+
+#: gtasks:0
+msgid "Use an adaptive interface with spell checking, keyboard shortcuts, and Brazilian Portuguese translations."
+msgstr "ใช้อินเทอร์เฟซที่ปรับตามหน้าต่าง พร้อมการตรวจการสะกด แป้นพิมพ์ลัด และคำแปลภาษาโปรตุเกสแบบบราซิล"
+
+#: gtasks/views/board.py:431
+msgid "+ Add a task"
+msgstr "+ เพิ่มงาน"
+
+#: gtasks/views/board.py:172
+msgid "+ Add list"
+msgstr "+ เพิ่มรายการ"
+
+#: gtasks/views/main_window.py:86
+msgid "Board View"
+msgstr "มุมมองกระดาน"
+
+#: gtasks/views/preferences_dialog.py:58
+msgid "Board refresh interval"
+msgstr "ช่วงเวลารีเฟรชกระดาน"
+
+#: gtasks/views/task_editor.py:23
+msgid "Close"
+msgstr "ปิด"
+
+#: gtasks/views/board.py:602
+msgid "Complete task"
+msgstr "ทำเครื่องหมายว่าเสร็จแล้ว"
+
+#: gtasks/views/board.py:551
+msgid "Completed ({count})"
+msgstr "เสร็จแล้ว ({count})"
+
+#: gtasks/views/main_window.py:799
+msgid "Completed tasks with pending subtasks and tasks assigned in another service are kept."
+msgstr "ระบบจะเก็บงานที่เสร็จแล้วซึ่งยังมีงานย่อยค้างอยู่ รวมถึงงานที่ได้รับมอบหมายในบริการอื่น"
+
+#: gtasks/views/main_window.py:802
+msgid "Delete all"
+msgstr "ลบทั้งหมด"
+
+#: gtasks/views/board.py:420
+msgid "Delete completed tasks"
+msgstr "ลบงานที่เสร็จแล้ว"
+
+#: gtasks/views/main_window.py:798
+msgid "Delete completed tasks?"
+msgstr "ลบงานที่เสร็จแล้วหรือไม่"
+
+#: gtasks/views/main_window.py:812
+msgid "Deleting tasks…"
+msgstr "กำลังลบงาน…"
+
+#: gtasks/views/board.py:679
+msgid "Drag to reorder or move"
+msgstr "ลากเพื่อจัดลำดับหรือย้าย"
+
+#: gtasks/views/board.py:418
+msgid "Due date"
+msgstr "วันครบกำหนด"
+
+#: gtasks/views/board.py:127
+msgid "Due today"
+msgstr "ครบกำหนดวันนี้"
+
+#: gtasks/views/board.py:663
+msgid "Edit title"
+msgstr "แก้ไขชื่อ"
+
+#: gtasks/views/preferences_dialog.py:60
+msgid "Every 2 minutes"
+msgstr "ทุก 2 นาที"
+
+#: gtasks/views/preferences_dialog.py:59
+msgid "Every minute"
+msgstr "ทุกนาที"
+
+#: gtasks/views/board.py:124
+msgid "Filter tasks"
+msgstr "กรองงาน"
+
+#: gtasks/views/board.py:128
+msgid "Has due date"
+msgstr "มีวันครบกำหนด"
+
+#: gtasks/views/board.py:127
+msgid "Hide completed"
+msgstr "ซ่อนงานที่เสร็จแล้ว"
+
+#: gtasks/views/board.py:158
+msgid "List View"
+msgstr "มุมมองรายการ"
+
+#: gtasks/views/board.py:412
+msgid "List options"
+msgstr "ตัวเลือกรายการ"
+
+#: gtasks/views/board.py:461
+msgid "Load more"
+msgstr "โหลดเพิ่มเติม"
+
+#: gtasks/views/board.py:155
+msgid "Main Board"
+msgstr "กระดานหลัก"
+
+#: gtasks/views/board.py:417
+msgid "My order"
+msgstr "ลำดับของฉัน"
+
+#: gtasks/views/board.py:561
+msgid "No matching tasks"
+msgstr "ไม่พบงานที่ตรงกัน"
+
+#: gtasks/views/board.py:149
+msgid "Online Accounts"
+msgstr "บัญชีออนไลน์"
+
+#: gtasks/views/main_window.py:607
+msgid "Open Online Accounts in GNOME Settings."
+msgstr "เปิดบัญชีออนไลน์ในการตั้งค่า GNOME"
+
+#: gtasks/views/board.py:128
+msgid "Overdue"
+msgstr "เกินกำหนด"
+
+#: gtasks/views/board.py:602
+msgid "Reopen task"
+msgstr "เปิดงานอีกครั้ง"
+
+#: gtasks/views/board.py:119
+msgid "Search tasks"
+msgstr "ค้นหางาน"
+
+#: gtasks/views/task_editor.py:218
+msgid "Subtasks"
+msgstr "งานย่อย"
+
+#: gtasks/views/board.py:189
+msgid "Synchronization failed. Click to retry."
+msgstr "ซิงค์ไม่สำเร็จ คลิกเพื่อลองอีกครั้ง"
+
+#: gtasks/views/main_window.py:768
+msgid "Task deleted"
+msgstr "ลบงานแล้ว"
+
+#: gtasks/views/main_window.py:702
+msgid "Task moved"
+msgstr "ย้ายงานแล้ว"
+
+#: gtasks/views/board.py:661
+msgid "Task options"
+msgstr "ตัวเลือกงาน"
+
+#: gtasks/views/main_window.py:684
+msgid "Task reopened"
+msgstr "เปิดงานอีกครั้งแล้ว"
+
+#: gtasks/views/board.py:437
+msgid "Task title"
+msgstr "ชื่องาน"
+
+#: gtasks/views/board.py:674
+msgid "Toggle subtasks"
+msgstr "แสดงหรือซ่อนงานย่อย"
+
+#: gtasks/views/board.py:561
+msgid "Waiting for tasks to sync…"
+msgstr "กำลังรอซิงค์งาน…"

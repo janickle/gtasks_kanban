@@ -161,7 +161,7 @@ class TaskController:
         return source in self._syncing
 
     def sync_account_async(
-        self, source: str, on_progress, on_done, on_error
+        self, source: str, on_progress, on_done, on_error, *, pending_only=False
     ) -> None:
         # A single full refresh per account; selection never starts a second fetch.
         if source in self._syncing:
@@ -174,7 +174,7 @@ class TaskController:
                 lambda item: self._dispatch(
                     lambda item=item: on_progress(item) if not self._closed else None
                 ),
-                should_stop=lambda: self._closed,
+                should_stop=lambda: self._closed, pending_only=pending_only,
             )
 
         def succeeded(_result) -> None:
@@ -186,6 +186,10 @@ class TaskController:
             on_error(error)
 
         self._run(action, succeeded, failed, source=source)
+
+    def load_completed_async(self, task_list, page_token, on_success, on_error):
+        self._run(lambda: self._service.load_completed_page(task_list, page_token),
+                  on_success, on_error, source=task_list.source)
 
     def get_tasks_async(self, task_list: TaskList, on_success, on_error) -> None:
         self._run(
@@ -224,4 +228,12 @@ class TaskController:
 
     def move_task_async(self, task_list, task_id, destination, on_success, on_error):
         self._run(lambda: self._service.move_task(task_list, task_id, destination),
+                  on_success, on_error, source=task_list.source)
+
+    def reorder_task_async(self, task_list, task, previous, on_success, on_error):
+        self._run(lambda: self._service.reorder_task(task_list, task, previous),
+                  on_success, on_error, source=task_list.source)
+
+    def delete_completed_async(self, task_list, on_success, on_error):
+        self._run(lambda: self._service.delete_completed(task_list),
                   on_success, on_error, source=task_list.source)

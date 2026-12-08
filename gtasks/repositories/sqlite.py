@@ -34,6 +34,11 @@ class SQLiteTaskRepository(TaskRepository):
             )
 
             ensure_details_column(self._connection, "tasks")
+            columns = {row[1] for row in self._connection.execute("PRAGMA table_info(tasks)")}
+            if "board_position" not in columns:
+                self._connection.execute(
+                    "ALTER TABLE tasks ADD COLUMN board_position INTEGER"
+                )
 
     def list_lists(self) -> list[TaskList]:
         rows = self._connection.execute(
@@ -68,7 +73,7 @@ class SQLiteTaskRepository(TaskRepository):
 
     def list_tasks(self, list_id: str) -> list[Task]:
         rows = self._connection.execute(
-            "SELECT id, title, completed, details FROM tasks WHERE list_id = ? ORDER BY rowid",
+            "SELECT id, title, completed, details FROM tasks WHERE list_id = ? ORDER BY board_position NULLS LAST, rowid",
             (list_id,),
         ).fetchall()
         return [
@@ -153,7 +158,21 @@ class SQLiteTaskRepository(TaskRepository):
                  for task in self._subtree(list_id, task_id)]
         with self._connection:
             self._connection.executemany(
-                "UPDATE tasks SET list_id = ?, details = ? WHERE id = ? AND list_id = ?",
+                "UPDATE tasks SET list_id = ?, details = ?, board_position = NULL WHERE id = ? AND list_id = ?",
                 [(destination, encode_details(task), task.id, list_id) for task in moved],
             )
         return next(task for task in moved if task.id == task_id)
+
+    def reorder_task(self, list_id: str, task_id: str, previous: str | None,
+                     parent: str | None) -> None:
+        task = self._find_task(list_id, task_id)
+        siblings = [item.id for item in self.list_tasks(list_id)
+                    if item.parent == parent and item.id != task_id]
+        if task.parent != parent or (previous is not None and previous not in siblings):
+            raise KeyError(task_id)
+        siblings.insert(siblings.index(previous) + 1 if previous else 0, task_id)
+        with self._connection:
+            self._connection.executemany(
+                "UPDATE tasks SET board_position = ? WHERE list_id = ? AND id = ?",
+                [(index, list_id, identifier) for index, identifier in enumerate(siblings)],
+            )

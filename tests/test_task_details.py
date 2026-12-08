@@ -58,6 +58,26 @@ class TaskDetailsTest(unittest.TestCase):
         self.assertIsNone(moved.parent)
         self.assertEqual(self.service.get_tasks(self.list), [self.task])
 
+    def test_board_reorder_persists_sibling_order(self):
+        other = self.service.create_task(self.list, "Other")
+        first = self.service.create_subtask(self.list, self.task.id, "First child")
+        second = self.service.create_subtask(self.list, self.task.id, "Second child")
+        self.service.reorder_task(self.list, other, None)
+        self.service.reorder_task(self.list, second, None)
+        reopened = SQLiteTaskRepository(self.path)
+        self.addCleanup(reopened._connection.close)
+        tasks = reopened.list_tasks(self.list.id)
+        self.assertEqual([task.id for task in tasks if task.parent is None], [other.id, self.task.id])
+        self.assertEqual([task.id for task in tasks if task.parent == self.task.id], [second.id, first.id])
+
+    def test_delete_completed_preserves_pending_subtasks(self):
+        child = self.service.create_subtask(self.list, self.task.id, "Pending")
+        done = self.service.create_task(self.list, "Finished")
+        self.service.set_completed(self.list, self.task.id, True)
+        self.service.set_completed(self.list, done.id, True)
+        self.service.delete_completed(self.list)
+        self.assertEqual({task.id for task in self.service.get_tasks(self.list)}, {self.task.id, child.id})
+
     def test_invalid_edit_preserves_original(self):
         for title, notes, due in [('', '', None), ('x' * 1025, '', None),
                                   ('Title', 'x' * 8193, None), ('Title', '', '2026-02-30')]:
@@ -117,6 +137,30 @@ class TaskDetailsTest(unittest.TestCase):
             self.assertEqual(len(cache.tasks(second)), 2)
             worker.submit(service.delete_task, second, task.id).result()
             self.assertEqual(cache.tasks(second), [])
+
+    def test_board_sync_retains_cached_completed_until_a_page_is_requested(self):
+        account = GoogleAccount("a", "a@example.com", "/a")
+        remote = GoogleTasksRepository(account, None)
+        task_list = TaskList("remote", "Remote List", account.source)
+        pending = Task("active", task_list.id, "Active")
+        previous = Task("cached", task_list.id, "Cached", completed=True)
+        finished = Task("finished", task_list.id, "Finished", completed=True)
+        cache = RemoteTaskCache(self.path)
+        registry = RepositoryRegistry({"local": self.local}, cache=cache)
+        registry.register_remote([(account.source, account.identity, remote)])
+        registry.cache_remote_lists(account.source, [task_list])
+        registry.cache_tasks(task_list, [previous])
+        service = TaskService(registry)
+
+        with (patch.object(remote, "list_lists", return_value=[task_list]),
+              patch.object(remote, "list_tasks", return_value=[pending]) as list_tasks,
+              patch.object(remote, "completed_page", return_value=([finished], "next")) as page):
+            service.sync_source(account.source, lambda _item: None, pending_only=True)
+            list_tasks.assert_called_once_with(task_list.id, pending_only=True)
+            page.assert_not_called()
+            self.assertEqual(service.cached_tasks(task_list), [pending, previous])
+            self.assertEqual(service.load_completed_page(task_list, None), "next")
+            self.assertEqual(service.cached_tasks(task_list), [pending, finished])
 
     def test_remote_schema_upgrade_preserves_existing_snapshot(self):
         path = Path(self.folder.name) / 'old-cache.db'

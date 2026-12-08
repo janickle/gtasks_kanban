@@ -89,3 +89,21 @@ class InMemoryTaskRepository(TaskRepository):
         self._tasks[list_id] = [task for task in self._tasks[list_id] if task.id not in ids]
         target.extend(moved)
         return next(task for task in moved if task.id == task_id)
+
+    def reorder_task(self, list_id: str, task_id: str, previous: str | None,
+                     parent: str | None) -> None:
+        tasks = self._tasks[list_id]
+        task = next((item for item in tasks if item.id == task_id and item.parent == parent), None)
+        if task is None:
+            raise KeyError(task_id)
+        siblings = [item for item in tasks if item.parent == parent and item.id != task_id]
+        remaining = [item for item in tasks if item.id != task_id]
+        if previous is None:
+            index = 0
+        else:
+            sibling = next((item for item in siblings if item.id == previous), None)
+            if sibling is None:
+                raise KeyError(previous)
+            index = remaining.index(sibling) + 1
+        remaining.insert(index, task)
+        self._tasks[list_id] = remaining

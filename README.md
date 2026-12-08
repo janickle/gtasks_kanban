@@ -50,6 +50,29 @@ Your text changes only when you choose a suggestion. Spell checking works offlin
 when the dictionary is available on your system. Turn it on or off under
 **Preferences → Writing → Check Spelling**.
 
+## Use the board
+
+**Board View** shows your Google Tasks and device lists as columns. Scroll sideways
+to reach more columns or use the list selector when the window is narrow. Open
+**Completed** in a column to load finished Google tasks, and use **Load more** to
+retrieve additional pages. **List View** opens the original list interface.
+
+Drag a column title to save its position. Drag a task by its handle to reorder it
+in **My order** or move it to another list in the same Google account or on the
+same device. The board checks Google Tasks on focus and every minute by default.
+Change the interval in **Preferences → Synchronization**.
+
+| Board shortcut | Action |
+| --- | --- |
+| `/` | Focus task search |
+| `N` | Add a task in the focused column |
+| `F2` | Edit the focused task title |
+| `Space` | Complete or reopen the focused task |
+| `Delete` | Delete the focused task with an undo window |
+| `Ctrl+↑` / `Ctrl+↓` | Reorder the focused task |
+| `Alt+←` / `Alt+→` | Move the focused task to a neighboring list in the same account |
+| `Ctrl+←` / `Ctrl+→` | Reorder the focused column |
+
 ## Connect to Google Tasks
 
 Google Tasks integration is optional. It requires GNOME Online Accounts (GOA)

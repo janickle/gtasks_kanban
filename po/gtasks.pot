@@ -655,3 +655,167 @@ msgstr ""
 #: data/io.github.rafatosta.gtasks.metainfo.xml.in
 msgid "Use an adaptive interface with spell checking, keyboard shortcuts, and Brazilian Portuguese translations."
 msgstr ""
+
+#: gtasks/views/board.py:431
+msgid "+ Add a task"
+msgstr ""
+
+#: gtasks/views/board.py:172
+msgid "+ Add list"
+msgstr ""
+
+#: gtasks/views/main_window.py:86
+msgid "Board View"
+msgstr ""
+
+#: gtasks/views/preferences_dialog.py:58
+msgid "Board refresh interval"
+msgstr ""
+
+#: gtasks/views/task_editor.py:23
+msgid "Close"
+msgstr ""
+
+#: gtasks/views/board.py:602
+msgid "Complete task"
+msgstr ""
+
+#: gtasks/views/board.py:551
+msgid "Completed ({count})"
+msgstr ""
+
+#: gtasks/views/main_window.py:799
+msgid "Completed tasks with pending subtasks and tasks assigned in another service are kept."
+msgstr ""
+
+#: gtasks/views/main_window.py:802
+msgid "Delete all"
+msgstr ""
+
+#: gtasks/views/board.py:420
+msgid "Delete completed tasks"
+msgstr ""
+
+#: gtasks/views/main_window.py:798
+msgid "Delete completed tasks?"
+msgstr ""
+
+#: gtasks/views/main_window.py:812
+msgid "Deleting tasks…"
+msgstr ""
+
+#: gtasks/views/board.py:679
+msgid "Drag to reorder or move"
+msgstr ""
+
+#: gtasks/views/board.py:418
+msgid "Due date"
+msgstr ""
+
+#: gtasks/views/board.py:127
+msgid "Due today"
+msgstr ""
+
+#: gtasks/views/board.py:663
+msgid "Edit title"
+msgstr ""
+
+#: gtasks/views/preferences_dialog.py:60
+msgid "Every 2 minutes"
+msgstr ""
+
+#: gtasks/views/preferences_dialog.py:59
+msgid "Every minute"
+msgstr ""
+
+#: gtasks/views/board.py:124
+msgid "Filter tasks"
+msgstr ""
+
+#: gtasks/views/board.py:128
+msgid "Has due date"
+msgstr ""
+
+#: gtasks/views/board.py:127
+msgid "Hide completed"
+msgstr ""
+
+#: gtasks/views/board.py:158
+msgid "List View"
+msgstr ""
+
+#: gtasks/views/board.py:412
+msgid "List options"
+msgstr ""
+
+#: gtasks/views/board.py:461
+msgid "Load more"
+msgstr ""
+
+#: gtasks/views/board.py:155
+msgid "Main Board"
+msgstr ""
+
+#: gtasks/views/board.py:417
+msgid "My order"
+msgstr ""
+
+#: gtasks/views/board.py:561
+msgid "No matching tasks"
+msgstr ""
+
+#: gtasks/views/board.py:149
+msgid "Online Accounts"
+msgstr ""
+
+#: gtasks/views/main_window.py:607
+msgid "Open Online Accounts in GNOME Settings."
+msgstr ""
+
+#: gtasks/views/board.py:128
+msgid "Overdue"
+msgstr ""
+
+#: gtasks/views/board.py:602
+msgid "Reopen task"
+msgstr ""
+
+#: gtasks/views/board.py:119
+msgid "Search tasks"
+msgstr ""
+
+#: gtasks/views/task_editor.py:218
+msgid "Subtasks"
+msgstr ""
+
+#: gtasks/views/board.py:189
+msgid "Synchronization failed. Click to retry."
+msgstr ""
+
+#: gtasks/views/main_window.py:768
+msgid "Task deleted"
+msgstr ""
+
+#: gtasks/views/main_window.py:702
+msgid "Task moved"
+msgstr ""
+
+#: gtasks/views/board.py:661
+msgid "Task options"
+msgstr ""
+
+#: gtasks/views/main_window.py:684
+msgid "Task reopened"
+msgstr ""
+
+#: gtasks/views/board.py:437
+msgid "Task title"
+msgstr ""
+
+#: gtasks/views/board.py:674
+msgid "Toggle subtasks"
+msgstr ""
+
+#: gtasks/views/board.py:561
+msgid "Waiting for tasks to sync…"
+msgstr ""

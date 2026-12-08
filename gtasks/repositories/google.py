@@ -1,6 +1,7 @@
 """Google Tasks REST adapter. No GTK or controller dependencies."""
 
 import json
+from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -23,7 +24,7 @@ class GoogleTasksRepository(TaskRepository):
         self._account = account
         self._auth = auth
 
-    def _request(self, method: str, path: str, payload=None, params=None) -> dict:
+    def _request(self, method: str, path: str, payload=None, params=None, attempt=0) -> dict:
         url = self.API + path
         if params:
             url += "?" + urlencode(params)
@@ -44,6 +45,10 @@ class GoogleTasksRepository(TaskRepository):
                 content = response.read()
                 return json.loads(content) if content else {}
         except HTTPError as error:
+            if attempt < 2 and (error.code == 429 or (method == "GET" and error.code in (500, 502, 503, 504))):
+                error.close()
+                sleep(2 ** attempt)
+                return self._request(method, path, payload, params, attempt + 1)
             if error.code == 401:
                 message = _("Google authorization has expired. Authorize the account again in Online Accounts.")
             elif error.code == 403:
@@ -95,17 +100,33 @@ class GoogleTasksRepository(TaskRepository):
     def delete_list(self, list_id: str) -> None:
         self._request("DELETE", f"/users/@me/lists/{quote(list_id, safe='')}")
 
-    def list_tasks(self, list_id: str) -> list[Task]:
+    def list_tasks(self, list_id: str, *, pending_only=False) -> list[Task]:
         tasks = self._all_items(
             f"/lists/{quote(list_id, safe='')}/tasks",
             {
                 "maxResults": 100,
-                "showCompleted": "true",
-                "showHidden": "true",
+                "showCompleted": "false" if pending_only else "true",
+                "showHidden": "false" if pending_only else "true",
                 "showDeleted": "false",
             },
         )
+        tasks.sort(key=lambda item: item.get("position", ""))
         return [self._task(item, list_id) for item in tasks]
+
+    def completed_page(self, list_id: str, page_token: str | None):
+        params = {
+            "maxResults": 100,
+            "showCompleted": "true",
+            "showHidden": "true",
+            "showDeleted": "false",
+            "completedMin": "1970-01-01T00:00:00.000Z",
+        }
+        if page_token is not None:
+            params["pageToken"] = page_token
+        response = self._request("GET", f"/lists/{quote(list_id, safe='')}/tasks", params=params)
+        tasks = [self._task(item, list_id) for item in response.get("items", [])
+                 if item.get("status") == "completed"]
+        return tasks, response.get("nextPageToken")
 
     @staticmethod
     def _task(item: dict, list_id: str) -> Task:
@@ -148,6 +169,14 @@ class GoogleTasksRepository(TaskRepository):
         item = self._request("POST", f"/lists/{quote(list_id, safe='')}/tasks",
                              {"title": title}, params={"parent": parent})
         return self._task(item, list_id)
+
+    def reorder_task(self, list_id: str, task_id: str, previous: str | None,
+                     parent: str | None) -> None:
+        params = {key: value for key, value in (("previous", previous), ("parent", parent)) if value}
+        self._request(
+            "POST", f"/lists/{quote(list_id, safe='')}/tasks/{quote(task_id, safe='')}/move",
+            params=params,
+        )
 
     def move_task(self, list_id: str, task_id: str, destination: str) -> Task:
         item = self._request(

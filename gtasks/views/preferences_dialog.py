@@ -53,6 +53,23 @@ def create_preferences_dialog(settings: Gio.Settings) -> Adw.PreferencesDialog:
     interval.connect("notify::selected", change_interval)
     sync_group.add(interval)
 
+    board_intervals = (0, 60, 120, 300)
+    board_interval = Adw.ComboRow(
+        title=_("Board refresh interval"),
+        model=Gtk.StringList.new([_("Disabled"), _("Every minute"),
+                                 _("Every 2 minutes"), _("Every 5 minutes")]),
+    )
+    selected = settings.get_int("board-sync-interval")
+    board_interval.set_selected(board_intervals.index(selected) if selected in board_intervals else 1)
+
+    def change_board_interval(row, _property):
+        index = row.get_selected()
+        if index < len(board_intervals):
+            settings.set_int("board-sync-interval", board_intervals[index])
+
+    board_interval.connect("notify::selected", change_board_interval)
+    sync_group.add(board_interval)
+
     display_group = Adw.PreferencesGroup(title=_("Appearance"))
     page.add(display_group)
 

@@ -4,6 +4,7 @@ from datetime import date
 from contextlib import ExitStack
 
 from gtasks.i18n import _
+from gtasks.repositories.google import GoogleTasksRepository
 from gtasks.models.task import Task
 from gtasks.models.task_list import TaskList
 from gtasks.repositories.registry import RemoteSource, RepositoryRegistry
@@ -94,6 +95,7 @@ class TaskService:
         source: str,
         on_progress: Callable[[TaskList | None], None],
         should_stop: Callable[[], bool] | None = None,
+        pending_only: bool = False,
     ) -> None:
         """Refresh complete lists and each task snapshot without blocking GTK."""
         with self._source_lock(source):
@@ -109,7 +111,14 @@ class TaskService:
                     if not any(item.id == task_list.id
                                for item in self._repositories.remote_lists(source)):
                         continue
-                    tasks = self.get_tasks(task_list)
+                    repository = self._repositories.resolve(source)
+                    if pending_only and isinstance(repository, GoogleTasksRepository):
+                        tasks = repository.list_tasks(task_list.id, pending_only=True)
+                        pending_ids = {task.id for task in tasks}
+                        tasks.extend(task for task in self.cached_tasks(task_list) or []
+                                     if task.completed and task.id not in pending_ids)
+                    else:
+                        tasks = repository.list_tasks(task_list.id)
                     self._repositories.cache_tasks(task_list, tasks)
             except Exception as error:
                 # One unavailable list must not block the others.
@@ -119,6 +128,19 @@ class TaskService:
                 on_progress(task_list)
         if first_error is not None:
             raise first_error
+
+    def load_completed_page(self, task_list: TaskList, page_token: str | None):
+        with self._list_lock(task_list):
+            repository = self._repositories.resolve(task_list.source)
+            if not isinstance(repository, GoogleTasksRepository):
+                return None
+            completed, next_token = repository.completed_page(task_list.id, page_token)
+            known = self.cached_tasks(task_list) or []
+            ids = {item.id for item in completed}
+            snapshot = [item for item in known if item.id not in ids and
+                        (page_token is not None or not item.completed)]
+            self._repositories.cache_tasks(task_list, [*snapshot, *completed])
+            return next_token
 
     def get_tasks(self, task_list: TaskList) -> list[Task]:
         return self._repositories.resolve(task_list.source).list_tasks(task_list.id)
@@ -200,3 +222,30 @@ class TaskService:
                 for item in (task_list, destination):
                     self._repositories.cache_tasks(item, repository.list_tasks(item.id))
             return moved
+
+    def reorder_task(self, task_list: TaskList, task: Task, previous: str | None) -> None:
+        with self._list_lock(task_list):
+            repository = self._repositories.resolve(task_list.source)
+            repository.reorder_task(task_list.id, task.id, previous, task.parent)
+            if task_list.source != "local":
+                self._repositories.cache_tasks(task_list, repository.list_tasks(task_list.id))
+
+    def delete_completed(self, task_list: TaskList) -> None:
+        with self._list_lock(task_list):
+            repository = self._repositories.resolve(task_list.source)
+            tasks = repository.list_tasks(task_list.id)
+            by_id = {task.id: task for task in tasks}
+            protected = set()
+            for task in tasks:
+                if not task.completed or task.assigned:
+                    parent = task.parent
+                    while parent in by_id and parent not in protected:
+                        protected.add(parent)
+                        parent = by_id[parent].parent
+            removable = {task.id for task in tasks
+                         if task.completed and not task.assigned and task.id not in protected}
+            for task in tasks:
+                if task.id in removable and task.parent not in removable:
+                    repository.delete_task(task_list.id, task.id)
+                    if task_list.source != "local":
+                        self._repositories.cache_deleted_task(task_list, task.id)
