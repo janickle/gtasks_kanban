@@ -1,10 +1,14 @@
-# GTasks
+# GTasks Kanban
 
-Organize your tasks on GNOME, with lists saved on your computer and access to
-your Google Tasks lists in one app.
+A GNOME app for organizing Google Tasks and local tasks on a Kanban board.
+Every task list appears as a column, with a switch to the original list view.
+
+This project is a fork of [rafatosta/gtasks](https://github.com/rafatosta/gtasks).
 
 Use GTasks to plan your week, keep projects in separate lists, and track what
 you have finished. You can start without a Google account and connect one later.
+
+The following screenshots show the original list view.
 
 ![GTasks showing lists, tasks, dates, and subtasks](data/screenshots/tasks-en_US.png)
 
@@ -26,16 +30,16 @@ continuing. The last list in a Google account cannot be deleted.
 
 - **Add:** type in the field above the list, then press Enter or click **+**.
 - **Complete or reopen:** click the checkbox beside a task.
-- **Show options:** click a task or its **⋮** menu.
-- **Edit:** double-click a task or choose the editing option from its menu.
+- **Edit:** click a task to open its editor. Double-click its title to edit it inline, or use its **⋮** menu.
 - **Add details:** change the title and write notes, instructions, or other information.
 - **Set a date:** choose a day from the calendar or use **Today** and **Tomorrow**. You can also remove the date.
 - **Create subtasks:** break a task into smaller steps. Each subtask shows which task it belongs to.
 - **Move:** move tasks between local lists or between lists in the same Google account.
 - **Delete:** remove a task and its subtasks after confirming.
 
-Clicking a task's text opens its options; only the checkbox changes its completion
-status. If saving fails in the editor, your text stays open so you can try again.
+Click a task to open its editor and use the checkbox to change its completion
+status. Board editor changes save automatically. If saving fails, your text stays
+open so you can try again.
 
 ![Task editor with notes and a date](data/screenshots/editor-en_US.png)
 
@@ -59,7 +63,9 @@ retrieve additional pages. **List View** opens the original list interface.
 
 Drag a column title to save its position. Drag a task by its handle to reorder it
 in **My order** or move it to another list in the same Google account or on the
-same device. The board checks Google Tasks on focus and every minute by default.
+same device. Search by task title or notes across the board, and use the filter
+button to narrow results. Completed Google tasks are searched as they are loaded.
+The board checks Google Tasks on focus and every minute by default.
 Change the interval in **Preferences → Synchronization**.
 
 | Board shortcut | Action |
@@ -123,9 +129,9 @@ this in the confirmation.
 
 ## A layout that fits your window
 
-In a wide window, lists and tasks appear side by side. When you make the window
-narrower, GTasks shows one page at a time: choose a list to see its tasks and
-use the back button to return to your lists.
+The board scrolls horizontally in a wide window. On a narrow screen, use the
+list selector to jump between columns. In list view, narrow windows show one
+page at a time with a back button to return to your lists.
 
 [View the narrow window screenshot](data/screenshots/compact-en_US.png).
 
@@ -134,14 +140,14 @@ use the back button to return to your lists.
 Open **Main Menu → Preferences** or press **Ctrl+,** to choose:
 
 - Whether to refresh Google accounts when the app starts.
-- The automatic refresh interval: disabled, 5, 15, 30, or 60 minutes.
+- The board refresh interval and the separate list-view refresh interval.
 - Whether completed tasks appear alongside pending tasks.
 - Whether to reopen the last selected list on startup.
 - Whether spell checking is enabled.
 
 Your preferences are saved for next time. The interface follows your system
-language, with English, Brazilian Portuguese, Spanish, Simplified Chinese, Hindi, Arabic,
-and French available. Dates follow your
+language, with English, Thai, Brazilian Portuguese, Spanish, Simplified Chinese,
+Hindi, Arabic, and French available. Dates follow your
 regional format. List names and task text stay as you wrote them; you can choose
 the dictionary language separately.
 
@@ -158,22 +164,26 @@ the dictionary language separately.
 | **Alt+←** | Return to lists in a narrow window |
 | **Esc** | Close a dialog or menu |
 
-## Get GTasks
+## Install from source
 
-GTasks is under development. Test builds in `.flatpak` format are available as
-artifacts from completed
-[GitHub Actions runs](https://github.com/rafatosta/gtasks/actions/workflows/flatpak.yml).
-Downloading artifacts may require a GitHub account. These are test builds,
-rather than stable releases.
+Install Flatpak and Flatpak Builder, then install the GNOME 51 runtime and SDK
+from Flathub. Clone this repository and build the app for your user account.
 
-With Flatpak support installed, extract the download, open `gtasks.flatpak`,
-and follow your software installer's instructions. To connect to Google,
-use a GNOME environment with **Online Accounts** configured.
+```bash
+flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51
+git clone https://github.com/janickle/gtasks_kanban.git
+cd gtasks_kanban
+flatpak-builder --user --install --force-clean build-dir io.github.rafatosta.gtasks.json
+flatpak run io.github.rafatosta.gtasks/x86_64/master
+```
+
+The build downloads its declared dependencies. To use Google Tasks, configure
+your Google account in GNOME Online Accounts as described above.
 
 ## Help and contribute
 
 Found a problem or have a suggestion? Open an issue on the
-[project's issue tracker](https://github.com/rafatosta/gtasks/issues), describing
+[issue tracker](https://github.com/janickle/gtasks_kanban/issues), describing
 what happened and what you expected. If you share screenshots, avoid including
 personal information from your tasks or accounts.
 
